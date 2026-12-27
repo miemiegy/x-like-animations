@@ -10,9 +10,15 @@
   };
   const PRESET_MAP = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
   const DEFAULT_ICON_URL = PRESETS[0]?.iconUrl || '';
+  const HALF_SIZE = 33;
+  const POOL_SIZE = 2;
   const CACHE = {};
 
   let state = { ...DEFAULTS };
+  let pool = [];
+  let poolKey = '';
+  let poolIndex = 0;
+  let warmingPromise = null;
 
   function getActiveConfig() {
     if (state.activeId === 'custom' && state.customSource) {
@@ -23,6 +29,13 @@
       };
     }
     return PRESET_MAP[state.activeId] || PRESETS[0];
+  }
+
+  function getConfigKey(cfg) {
+    if (!cfg) return '';
+    return cfg.id === 'custom'
+      ? `custom:${cfg.customSource.slice(0, 64)}:${cfg.customSource.length}`
+      : cfg.id;
   }
 
   function applyStaticIconStyle() {
@@ -50,7 +63,7 @@
 
   function loadAnimationData(cfg) {
     if (!cfg) return Promise.reject(new Error('No animation config'));
-    const cacheKey = cfg.id === 'custom' ? `custom:${cfg.customSource.slice(0, 64)}:${cfg.customSource.length}` : cfg.id;
+    const cacheKey = getConfigKey(cfg);
     if (CACHE[cacheKey]) return Promise.resolve(CACHE[cacheKey]);
 
     if (cfg.id === 'custom') {
@@ -76,27 +89,143 @@
     });
   }
 
-  function preloadActive() {
-    if (!state.enabled) return;
-    loadAnimationData(getActiveConfig()).catch((err) => {
-      console.warn('[X Like Animations] Preload failed:', err);
+  function finishSlot(slot) {
+    if (!slot) return;
+    if (slot.timer) {
+      clearTimeout(slot.timer);
+      slot.timer = null;
+    }
+    slot.busy = false;
+    slot.el.classList.remove('is-playing');
+    slot.el.style.transform = 'translate3d(-9999px, -9999px, 0)';
+    if (slot.activeBtn) {
+      slot.activeBtn.classList.remove('x-custom-like-hiding-native');
+      slot.activeBtn = null;
+    }
+    try {
+      slot.anim.stop();
+    } catch (_) {}
+  }
+
+  function destroyPool() {
+    for (const slot of pool) {
+      finishSlot(slot);
+      try {
+        slot.anim.destroy();
+      } catch (_) {}
+      slot.el.remove();
+    }
+    pool = [];
+    poolKey = '';
+    poolIndex = 0;
+    warmingPromise = null;
+  }
+
+  function createSlot(lottieLib, rawData) {
+    const el = document.createElement('div');
+    el.className = 'x-custom-like-overlay';
+    document.body.appendChild(el);
+
+    const animData = JSON.parse(JSON.stringify(rawData));
+    const startFrame = typeof animData.ip === 'number' ? animData.ip : 0;
+    const durationMs =
+      animData.fr && animData.op > startFrame
+        ? Math.ceil(((animData.op - startFrame) / animData.fr) * 1000)
+        : 1200;
+
+    const anim = lottieLib.loadAnimation({
+      container: el,
+      renderer: 'svg',
+      loop: false,
+      autoplay: false,
+      animationData: animData,
     });
+
+    const slot = {
+      el,
+      anim,
+      busy: false,
+      timer: null,
+      activeBtn: null,
+      startFrame,
+      durationMs,
+    };
+
+    anim.addEventListener('complete', () => finishSlot(slot));
+    return slot;
+  }
+
+  function ensurePoolReady() {
+    const cfg = getActiveConfig();
+    const targetKey = getConfigKey(cfg);
+    if (pool.length > 0 && poolKey === targetKey) {
+      return Promise.resolve(pool);
+    }
+    if (poolKey && poolKey !== targetKey) {
+      destroyPool();
+    }
+    if (warmingPromise) return warmingPromise;
+
+    warmingPromise = loadAnimationData(cfg)
+      .then((rawData) => {
+        const lottieLib = globalThis.lottie || window.lottie;
+        if (!lottieLib) throw new Error('lottie-web not available');
+        // Ensure theme didn't change mid-flight
+        if (getConfigKey(getActiveConfig()) !== targetKey) {
+          warmingPromise = null;
+          return ensurePoolReady();
+        }
+        if (pool.length === 0) {
+          for (let i = 0; i < POOL_SIZE; i++) {
+            pool.push(createSlot(lottieLib, rawData));
+          }
+          poolKey = targetKey;
+        }
+        return pool;
+      })
+      .catch((err) => {
+        warmingPromise = null;
+        throw err;
+      });
+
+    return warmingPromise;
+  }
+
+  function scheduleWarmPool() {
+    if (!state.enabled) return;
+    const run = () => {
+      ensurePoolReady().catch((err) => {
+        console.warn('[X Like Animations] Pre-warm failed:', err);
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run);
+    } else {
+      setTimeout(run, 100);
+    }
   }
 
   chrome.storage.local.get(DEFAULTS, (stored) => {
     state = { ...DEFAULTS, ...stored };
     applyStaticIconStyle();
-    preloadActive();
+    scheduleWarmPool();
   });
 
   // Live hot-reload when settings change in popup — no page refresh needed!
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== 'local') return;
+    let themeChanged = false;
     for (const [k, v] of Object.entries(changes)) {
       state[k] = v.newValue;
+      if (k === 'activeId' || k === 'customSource') themeChanged = true;
     }
     applyStaticIconStyle();
-    preloadActive();
+    if (themeChanged) {
+      destroyPool();
+      scheduleWarmPool();
+    } else if (state.enabled && pool.length === 0) {
+      scheduleWarmPool();
+    }
   });
 
   function findLikeButton(target) {
@@ -120,6 +249,22 @@
     return null;
   }
 
+  function triggerSlot(slot, buttonEl, cx, cy) {
+    if (slot.busy) finishSlot(slot);
+
+    slot.busy = true;
+    slot.activeBtn = buttonEl;
+    buttonEl.classList.add('x-custom-like-hiding-native');
+
+    const tx = Math.round(cx - HALF_SIZE);
+    const ty = Math.round(cy - HALF_SIZE);
+    slot.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    slot.el.classList.add('is-playing');
+
+    slot.anim.goToAndPlay(slot.startFrame, true);
+    slot.timer = setTimeout(() => finishSlot(slot), slot.durationMs + 500);
+  }
+
   function playAnimation(buttonEl) {
     if (!state.enabled) return;
     const svg = buttonEl.querySelector('svg');
@@ -129,46 +274,20 @@
 
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
+    const targetKey = getConfigKey(getActiveConfig());
 
-    loadAnimationData(getActiveConfig())
-      .then((rawData) => {
-        const lottieLib = globalThis.lottie || window.lottie;
-        if (!lottieLib) return;
+    // Fast path: <1ms synchronous playback from pre-warmed pool
+    if (pool.length > 0 && poolKey === targetKey) {
+      const slot = pool.find((s) => !s.busy) || pool[poolIndex++ % pool.length];
+      triggerSlot(slot, buttonEl, cx, cy);
+      return;
+    }
 
-        const animData = JSON.parse(JSON.stringify(rawData));
-        const overlay = document.createElement('div');
-        overlay.className = 'x-custom-like-overlay';
-        overlay.style.left = `${cx}px`;
-        overlay.style.top = `${cy}px`;
-        document.body.appendChild(overlay);
-
-        buttonEl.classList.add('x-custom-like-hiding-native');
-
-        const anim = lottieLib.loadAnimation({
-          container: overlay,
-          renderer: 'svg',
-          loop: false,
-          autoplay: true,
-          animationData: animData,
-        });
-
-        let cleaned = false;
-        const cleanup = () => {
-          if (cleaned) return;
-          cleaned = true;
-          try {
-            anim.destroy();
-          } catch (_) {}
-          overlay.remove();
-          buttonEl.classList.remove('x-custom-like-hiding-native');
-        };
-
-        const durationMs =
-          animData.fr && animData.op > animData.ip
-            ? Math.ceil(((animData.op - animData.ip) / animData.fr) * 1000)
-            : 1500;
-        anim.addEventListener('complete', cleanup);
-        setTimeout(cleanup, durationMs + 800);
+    ensurePoolReady()
+      .then((readyPool) => {
+        if (!readyPool.length) return;
+        const slot = readyPool.find((s) => !s.busy) || readyPool[poolIndex++ % readyPool.length];
+        triggerSlot(slot, buttonEl, cx, cy);
       })
       .catch((err) => {
         console.warn('[X Like Animations] Playback failed:', err);

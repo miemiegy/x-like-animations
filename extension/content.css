@@ -1,18 +1,28 @@
 .x-custom-like-overlay {
   position: fixed;
+  left: 0;
+  top: 0;
   width: 66px;
   height: 66px;
   pointer-events: none;
   z-index: 2147483647;
-  transform: translate(-50%, -50%);
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform;
+  contain: layout style paint;
+  transform: translate3d(-9999px, -9999px, 0);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
+.x-custom-like-overlay.is-playing {
+  visibility: visible;
+  opacity: 1;
+}
+
 .x-custom-like-hiding-native svg {
   opacity: 0 !important;
-  transition: opacity 0.08s ease;
 }
 
 .x-custom-like-static-mode button[data-testid="unlike"] svg,

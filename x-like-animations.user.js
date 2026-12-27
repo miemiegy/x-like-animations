@@ -2,7 +2,7 @@
 // @name         X (Twitter) Custom Like Animations
 // @name:zh-CN   X (Twitter) 官方限定点赞动效收藏馆
 // @namespace    https://github.com/miemiegy/x-like-animations
-// @version      1.3.0
+// @version      1.3.1
 // @description  Bring back official seasonal & event like animations (Christmas Reindeer 2026, New Year, Football) on X (Twitter) across all posts, or load any custom Lottie JSON animation.
 // @description:zh-CN 在 X (Twitter) 全站恢复并自由切换官方限定点赞 Lottie 动效（2026 圣诞小驯鹿、跨年烟花、橄榄球等），支持导入任意自定义 Lottie JSON 动效，兼容 2026 新版与旧版前端。
 // @author       miemiegy
@@ -34,6 +34,9 @@
 
   const IS_ZH = /^zh\b/i.test(navigator.language || '');
   const CUSTOM_ID = 'custom';
+  const OVERLAY_SIZE = 66;
+  const HALF_SIZE = OVERLAY_SIZE / 2;
+  const POOL_SIZE = 2;
   const DEFAULT_ICON_URL =
     'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026.png';
 
@@ -70,6 +73,9 @@
 
   const ANIM_MAP = Object.fromEntries(ANIMATIONS.map((item) => [item.id, item]));
   const CACHE = {};
+  let pool = [];
+  let poolIndex = 0;
+  let warmingPromise = null;
 
   let customSource = (GM_getValue('x_like_custom_source', '') || '').trim();
   let currentId = GM_getValue('x_like_anim_id', ANIMATIONS[0].id);
@@ -108,18 +114,27 @@
   GM_addStyle(`
     .x-custom-like-overlay {
       position: fixed;
-      width: 66px;
-      height: 66px;
+      left: 0;
+      top: 0;
+      width: ${OVERLAY_SIZE}px;
+      height: ${OVERLAY_SIZE}px;
       pointer-events: none;
       z-index: 2147483647;
-      transform: translate(-50%, -50%);
+      visibility: hidden;
+      opacity: 0;
+      will-change: transform;
+      contain: layout style paint;
+      transform: translate3d(-9999px, -9999px, 0);
       display: flex;
       align-items: center;
       justify-content: center;
     }
+    .x-custom-like-overlay.is-playing {
+      visibility: visible;
+      opacity: 1;
+    }
     .x-custom-like-hiding-native svg {
       opacity: 0 !important;
-      transition: opacity 0.08s ease;
     }
     /* Optional: replace liked heart icon with the active theme's hashmoji icon */
     .x-custom-like-static-mode button[data-testid="unlike"] svg,
@@ -293,9 +308,87 @@
     });
   }
 
-  // Preload active animation JSON for instant playback on first like
-  loadAnimationData(getCurrentAnim()).catch((err) => {
-    console.warn('[X Like Animations] Preload failed:', err);
+  function finishSlot(slot) {
+    if (!slot) return;
+    if (slot.timer) {
+      clearTimeout(slot.timer);
+      slot.timer = null;
+    }
+    slot.busy = false;
+    slot.el.classList.remove('is-playing');
+    slot.el.style.transform = 'translate3d(-9999px, -9999px, 0)';
+    if (slot.activeBtn) {
+      slot.activeBtn.classList.remove('x-custom-like-hiding-native');
+      slot.activeBtn = null;
+    }
+    try {
+      slot.anim.stop();
+    } catch (_) {}
+  }
+
+  function createSlot(lottieLib, rawData) {
+    const el = document.createElement('div');
+    el.className = 'x-custom-like-overlay';
+    document.body.appendChild(el);
+
+    const animData = JSON.parse(JSON.stringify(rawData));
+    const startFrame = typeof animData.ip === 'number' ? animData.ip : 0;
+    const durationMs =
+      animData.fr && animData.op > startFrame
+        ? Math.ceil(((animData.op - startFrame) / animData.fr) * 1000)
+        : 1200;
+
+    const anim = lottieLib.loadAnimation({
+      container: el,
+      renderer: 'svg',
+      loop: false,
+      autoplay: false,
+      animationData: animData,
+    });
+
+    const slot = {
+      el,
+      anim,
+      busy: false,
+      timer: null,
+      activeBtn: null,
+      startFrame,
+      durationMs,
+    };
+
+    anim.addEventListener('complete', () => finishSlot(slot));
+    return slot;
+  }
+
+  // Pre-warm a small pool of Lottie instances during idle time for <1ms click response
+  function ensurePoolReady() {
+    if (pool.length > 0) return Promise.resolve(pool);
+    if (warmingPromise) return warmingPromise;
+
+    warmingPromise = loadAnimationData(getCurrentAnim())
+      .then((rawData) => {
+        const lottieLib = getLottie();
+        if (!lottieLib) throw new Error('lottie-web not available');
+        if (pool.length === 0) {
+          for (let i = 0; i < POOL_SIZE; i++) {
+            pool.push(createSlot(lottieLib, rawData));
+          }
+        }
+        return pool;
+      })
+      .catch((err) => {
+        warmingPromise = null;
+        throw err;
+      });
+
+    return warmingPromise;
+  }
+
+  const scheduleWarm = window.requestIdleCallback || ((cb) => setTimeout(cb, 120));
+  scheduleWarm(() => {
+    ensurePoolReady().catch((err) => {
+      console.warn('[X Like Animations] Pre-warm failed:', err);
+    });
   });
 
   function findLikeButton(target) {
@@ -320,6 +413,22 @@
     return null;
   }
 
+  function triggerSlot(slot, buttonEl, cx, cy) {
+    if (slot.busy) finishSlot(slot);
+
+    slot.busy = true;
+    slot.activeBtn = buttonEl;
+    buttonEl.classList.add('x-custom-like-hiding-native');
+
+    const tx = Math.round(cx - HALF_SIZE);
+    const ty = Math.round(cy - HALF_SIZE);
+    slot.el.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    slot.el.classList.add('is-playing');
+
+    slot.anim.goToAndPlay(slot.startFrame, true);
+    slot.timer = setTimeout(() => finishSlot(slot), slot.durationMs + 500);
+  }
+
   function playAnimation(buttonEl) {
     const svg = buttonEl.querySelector('svg');
     const anchor = svg || buttonEl;
@@ -328,51 +437,20 @@
 
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
-    const activeAnim = getCurrentAnim();
 
-    loadAnimationData(activeAnim)
-      .then((rawData) => {
-        const lottieLib = getLottie();
-        if (!lottieLib) {
-          console.warn('[X Like Animations] lottie-web not available');
-          return;
-        }
+    // Fast path: pool is already pre-warmed -> synchronous <1ms playback
+    if (pool.length > 0) {
+      const slot = pool.find((s) => !s.busy) || pool[poolIndex++ % pool.length];
+      triggerSlot(slot, buttonEl, cx, cy);
+      return;
+    }
 
-        const animData = JSON.parse(JSON.stringify(rawData));
-
-        const overlay = document.createElement('div');
-        overlay.className = 'x-custom-like-overlay';
-        overlay.style.left = `${cx}px`;
-        overlay.style.top = `${cy}px`;
-        document.body.appendChild(overlay);
-
-        buttonEl.classList.add('x-custom-like-hiding-native');
-
-        const anim = lottieLib.loadAnimation({
-          container: overlay,
-          renderer: 'svg',
-          loop: false,
-          autoplay: true,
-          animationData: animData,
-        });
-
-        let cleaned = false;
-        const cleanup = () => {
-          if (cleaned) return;
-          cleaned = true;
-          try {
-            anim.destroy();
-          } catch (_) {}
-          overlay.remove();
-          buttonEl.classList.remove('x-custom-like-hiding-native');
-        };
-
-        const durationMs =
-          animData.fr && animData.op > animData.ip
-            ? Math.ceil(((animData.op - animData.ip) / animData.fr) * 1000)
-            : 1500;
-        anim.addEventListener('complete', cleanup);
-        setTimeout(cleanup, durationMs + 800);
+    // Fallback if user clicked before initial pre-warm completed
+    ensurePoolReady()
+      .then((readyPool) => {
+        if (!readyPool.length) return;
+        const slot = readyPool.find((s) => !s.busy) || readyPool[poolIndex++ % readyPool.length];
+        triggerSlot(slot, buttonEl, cx, cy);
       })
       .catch((err) => {
         console.warn('[X Like Animations] Playback failed:', err);
@@ -389,5 +467,5 @@
     true
   );
 
-  console.log(`[X Like Animations] v1.3.0 Enabled: ${getLabel(getCurrentAnim())}`);
+  console.log(`[X Like Animations] v1.3.1 (Pre-warmed Pool) Enabled: ${getLabel(getCurrentAnim())}`);
 })();
