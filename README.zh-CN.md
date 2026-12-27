@@ -1,0 +1,46 @@
+# 🦌 X (Twitter) 官方限定点赞动效收藏馆
+
+[English README](./README.md)
+
+永久恢复 X（原 Twitter）官方限时推出的节日与活动**点赞动效**（2026 圣诞小驯鹿、2024 圣诞限定、跨年烟花、橄榄球等），全站任意帖子均可触发！
+
+![效果预览](./assets/preview.png)
+
+## ✨ 特性
+
+- **官方原版矢量动效**：直接从 X 官方 CDN（`abs.twimg.com`）按需拉取原版 Lottie JSON 矢量文件，60fps 高清不模糊。
+- **全站帖子生效**：不再受限于 `#Christmas` 等特定标签，给任意帖子点赞都能触发专属动画。
+- **多版本一键切换**：持续收录 X 历年不同节日与活动点赞动效，在油猴菜单里随时切换。
+- **已赞图标可选**：支持在「默认红心」与「主题静态图标（如圣诞礼盒 🎁）」之间自由切换。
+- **全面适配新版前端**：同时兼容 X 2026 新版前端（Base UI）与旧版前端（`data-testid="like"`）。
+
+## 📦 已收录动效
+
+| 主题 | 图标 | 官方活动 ID |
+| --- | :---: | --- |
+| **2026 圣诞小驯鹿** | 🦌 | `HolidaysCustomLikeAnimation2026` |
+| **2024 圣诞限定** | 🎄 | `HolidayCustomLike2024_Holidays` |
+| **2024 跨年烟花** | 🎆 | `HappyNewYear_Custom_Like_2024` |
+| **2026 橄榄球限定** | 🏈 | `2026FootballCustomLikeEvergreenv3` |
+
+## 🚀 安装方法
+
+1. 安装浏览器油猴扩展：[篡改猴 Tampermonkey](https://www.tampermonkey.net/) 或 [暴力猴 Violentmonkey](https://violentmonkey.github.io/)。
+2. 点击下方链接一键安装：
+   - 👉 **[从 GitHub 一键安装](https://raw.githubusercontent.com/miemiegy/x-like-animations/main/x-like-animations.user.js)**
+3. 刷新 `x.com`，随便给一条帖子点赞即可体验！
+
+## ⚙️ 切换动效
+
+在 `x.com` 页面点击浏览器右上角的油猴图标，即可在菜单中：
+- 点击不同节日/活动名称，一键切换点赞动效；
+- 点击 **「已赞静态图标」**，切换动画播完后显示默认红心还是主题小图标。
+
+## 🤝 欢迎投稿新动效
+
+如果你发现了其他 X 官方限定点赞动效（格式通常为 `https://abs.twimg.com/hashflags/<Campaign>/<Campaign>_sakura_0.json`），欢迎提 Issue 或 PR，把它加入到 [`x-like-animations.user.js`](./x-like-animations.user.js) 的 `ANIMATIONS` 列表中！
+
+## 📄 声明与开源协议
+
+- 本项目为非官方趣味用户脚本，所有动效资源均直接从 X 官方 CDN（`abs.twimg.com`）实时加载，素材版权归 X Corp. 及相关活动方所有。
+- 脚本源码采用 [MIT License](./LICENSE) 开源。
