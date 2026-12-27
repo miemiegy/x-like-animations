@@ -2,7 +2,7 @@
 // @name         X (Twitter) Custom Like Animations
 // @name:zh-CN   X (Twitter) 官方限定点赞动效收藏馆
 // @namespace    https://github.com/miemiegy/x-like-animations
-// @version      1.3.1
+// @version      1.3.2
 // @description  Bring back official seasonal & event like animations (Christmas Reindeer 2026, New Year, Football) on X (Twitter) across all posts, or load any custom Lottie JSON animation.
 // @description:zh-CN 在 X (Twitter) 全站恢复并自由切换官方限定点赞 Lottie 动效（2026 圣诞小驯鹿、跨年烟花、橄榄球等），支持导入任意自定义 Lottie JSON 动效，兼容 2026 新版与旧版前端。
 // @author       miemiegy
@@ -52,6 +52,14 @@
       nameZh: '2026 圣诞小驯鹿',
       lottieUrl: 'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026_sakura_0.json',
       iconUrl: 'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026.png',
+    },
+    {
+      id: 'newyear-2027',
+      emoji: '🎉',
+      name: 'Happy New Year 2027',
+      nameZh: '2027 新年限定',
+      lottieUrl: 'https://raw.githubusercontent.com/miemiegy/x-like-animations/main/animations/newyear-2027.json',
+      iconUrl: 'https://abs.twimg.com/hashflags/HappyNewYear_Custom_Like_2024/HappyNewYear_Custom_Like_2024.png',
     },
     {
       id: 'newyear-2024',
@@ -467,5 +475,5 @@
     true
   );
 
-  console.log(`[X Like Animations] v1.3.1 (Pre-warmed Pool) Enabled: ${getLabel(getCurrentAnim())}`);
+  console.log(`[X Like Animations] v1.3.2 (Pre-warmed Pool) Enabled: ${getLabel(getCurrentAnim())}`);
 })();

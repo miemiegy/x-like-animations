@@ -10,6 +10,15 @@ globalThis.X_LIKE_PRESETS = [
     iconUrl: 'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026.png',
   },
   {
+    id: 'newyear-2027',
+    emoji: '🎉',
+    name: 'New Year 2027',
+    nameZh: '2027 新年限定',
+    tag: '2027',
+    lottieUrl: 'https://raw.githubusercontent.com/miemiegy/x-like-animations/main/animations/newyear-2027.json',
+    iconUrl: 'https://abs.twimg.com/hashflags/HappyNewYear_Custom_Like_2024/HappyNewYear_Custom_Like_2024.png',
+  },
+  {
     id: 'newyear-2024',
     emoji: '🎆',
     name: 'New Year Fireworks',
