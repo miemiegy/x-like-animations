@@ -22,7 +22,6 @@
 | 主题 | 图标 | 官方活动 ID |
 | --- | :---: | --- |
 | **2026 圣诞小驯鹿** | 🦌 | `HolidaysCustomLikeAnimation2026` |
-| **2024 圣诞限定** | 🎄 | `HolidayCustomLike2024_Holidays` |
 | **2024 跨年烟花** | 🎆 | `HappyNewYear_Custom_Like_2024` |
 | **2026 橄榄球限定** | 🏈 | `2026FootballCustomLikeEvergreenv3` |
 

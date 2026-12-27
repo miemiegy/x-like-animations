@@ -22,7 +22,6 @@ Bring back X (Twitter)'s official limited-time seasonal & event **Like Animation
 | Theme | Icon | Event / Campaign |
 | --- | :---: | --- |
 | **Christmas Reindeer (2026)** | 🦌 | `HolidaysCustomLikeAnimation2026` |
-| **Christmas Holidays (2024)** | 🎄 | `HolidayCustomLike2024_Holidays` |
 | **Happy New Year (2024)** | 🎆 | `HappyNewYear_Custom_Like_2024` |
 | **Football (2026)** | 🏈 | `2026FootballCustomLikeEvergreenv3` |
 

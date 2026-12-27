@@ -2,7 +2,7 @@
 // @name         X (Twitter) Custom Like Animations
 // @name:zh-CN   X (Twitter) 官方限定点赞动效收藏馆
 // @namespace    https://github.com/miemiegy/x-like-animations
-// @version      1.2.0
+// @version      1.2.1
 // @description  Bring back official seasonal & event like animations (Christmas Reindeer 2026, Holiday 2024, New Year, Football, etc.) on X (Twitter) across all posts.
 // @description:zh-CN 在 X (Twitter) 全站恢复并自由切换官方节日与活动限定点赞 Lottie 动效（2026 圣诞小驯鹿、2024 圣诞、跨年烟花、橄榄球等），兼容 2026 新版与旧版前端。
 // @author       miemiegy
@@ -41,14 +41,6 @@
       nameZh: '2026 圣诞小驯鹿',
       lottieUrl: 'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026_sakura_0.json',
       iconUrl: 'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026.png',
-    },
-    {
-      id: 'christmas-2024',
-      emoji: '🎄',
-      name: 'Christmas Holidays (2024)',
-      nameZh: '2024 圣诞限定',
-      lottieUrl: 'https://abs.twimg.com/hashflags/HolidayCustomLike2024_Holidays/HolidayCustomLike2024_Holidays_sakura_0.json',
-      iconUrl: 'https://abs.twimg.com/hashflags/HolidayCustomLike2024_Holidays/HolidayCustomLike2024_Holidays.png',
     },
     {
       id: 'newyear-2024',
@@ -267,8 +259,12 @@
           buttonEl.classList.remove('x-custom-like-hiding-native');
         };
 
+        const durationMs =
+          animData.fr && animData.op > animData.ip
+            ? Math.ceil(((animData.op - animData.ip) / animData.fr) * 1000)
+            : 1500;
         anim.addEventListener('complete', cleanup);
-        setTimeout(cleanup, 1800);
+        setTimeout(cleanup, durationMs + 800);
       })
       .catch((err) => {
         console.warn('[X Like Animations] Playback failed:', err);
