@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "X Like Animations — Custom & Seasonal",
   "version": "1.3.0",
-  "description": "Bring back X (Twitter)'s official seasonal & event Like animations (Christmas Reindeer, New Year Fireworks, Football) or import any custom Lottie JSON.",
+  "description": "Bring back X's official seasonal Like animations (Christmas Reindeer, Fireworks, Football) or load any custom Lottie JSON.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
