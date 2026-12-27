@@ -14,6 +14,7 @@ Bring back X (Twitter)'s official limited-time seasonal & event **Like Animation
 - **Official Vector Animations**: Dynamically loads X's authentic Lottie JSON animations directly from `abs.twimg.com` (crisp vector rendering at 60fps).
 - **Works on Every Post**: No `#Christmas` or campaign hashtag required — every Like click triggers your chosen animation.
 - **Multi-Theme Collection**: Switch between collected official animations anytime from the Tampermonkey / Violentmonkey menu.
+- **Custom Lottie JSON Support**: Import any custom Lottie `.json` URL (e.g., from LottieFiles or GitHub Raw) or paste raw Lottie JSON directly to run your own Like animation on X.
 - **Optional Static Liked Icon**: Toggle whether liked posts fall back to the default red heart or display the theme's custom icon (e.g., Christmas Gift Box 🎁).
 - **2026 X Web UI Ready**: Compatible with both the new 2026 X Web UI (Base UI) and the legacy X Web UI (`data-testid="like"`).
 
@@ -35,7 +36,8 @@ Bring back X (Twitter)'s official limited-time seasonal & event **Like Animation
 ## ⚙️ Usage
 
 Click the Tampermonkey / Violentmonkey extension icon while on `x.com`:
-- Pick any animation from the menu to switch themes.
+- Pick any built-in animation from the menu to switch themes.
+- Click **Set Custom Lottie (URL or JSON)** to import your own Lottie animation (via `.json` URL or raw JSON paste).
 - Click **Liked Icon** to toggle between the default red heart and the theme's static icon.
 
 ## 🤝 Contributing New Animations

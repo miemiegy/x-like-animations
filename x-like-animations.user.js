@@ -2,9 +2,9 @@
 // @name         X (Twitter) Custom Like Animations
 // @name:zh-CN   X (Twitter) 官方限定点赞动效收藏馆
 // @namespace    https://github.com/miemiegy/x-like-animations
-// @version      1.2.1
-// @description  Bring back official seasonal & event like animations (Christmas Reindeer 2026, Holiday 2024, New Year, Football, etc.) on X (Twitter) across all posts.
-// @description:zh-CN 在 X (Twitter) 全站恢复并自由切换官方节日与活动限定点赞 Lottie 动效（2026 圣诞小驯鹿、2024 圣诞、跨年烟花、橄榄球等），兼容 2026 新版与旧版前端。
+// @version      1.3.0
+// @description  Bring back official seasonal & event like animations (Christmas Reindeer 2026, New Year, Football) on X (Twitter) across all posts, or load any custom Lottie JSON animation.
+// @description:zh-CN 在 X (Twitter) 全站恢复并自由切换官方限定点赞 Lottie 动效（2026 圣诞小驯鹿、跨年烟花、橄榄球等），支持导入任意自定义 Lottie JSON 动效，兼容 2026 新版与旧版前端。
 // @author       miemiegy
 // @license      MIT
 // @homepageURL  https://github.com/miemiegy/x-like-animations
@@ -21,6 +21,11 @@
 // @grant        GM_registerMenuCommand
 // @grant        GM_addStyle
 // @connect      abs.twimg.com
+// @connect      raw.githubusercontent.com
+// @connect      gist.githubusercontent.com
+// @connect      lottiefiles.com
+// @connect      assets.lottiefiles.com
+// @connect      lottie.host
 // @run-at       document-idle
 // ==/UserScript==
 
@@ -28,6 +33,9 @@
   'use strict';
 
   const IS_ZH = /^zh\b/i.test(navigator.language || '');
+  const CUSTOM_ID = 'custom';
+  const DEFAULT_ICON_URL =
+    'https://abs.twimg.com/hashflags/HolidaysCustomLikeAnimation2026/HolidaysCustomLikeAnimation2026.png';
 
   /**
    * Official X (Twitter) Custom Like Animations catalog.
@@ -63,13 +71,27 @@
   const ANIM_MAP = Object.fromEntries(ANIMATIONS.map((item) => [item.id, item]));
   const CACHE = {};
 
+  let customSource = (GM_getValue('x_like_custom_source', '') || '').trim();
   let currentId = GM_getValue('x_like_anim_id', ANIMATIONS[0].id);
-  if (!ANIM_MAP[currentId]) {
+  if (currentId !== CUSTOM_ID && !ANIM_MAP[currentId]) {
+    currentId = ANIMATIONS[0].id;
+  }
+  if (currentId === CUSTOM_ID && !customSource) {
     currentId = ANIMATIONS[0].id;
   }
   let useCustomStaticIcon = GM_getValue('x_like_custom_static_icon', false);
 
   function getCurrentAnim() {
+    if (currentId === CUSTOM_ID && customSource) {
+      return {
+        id: CUSTOM_ID,
+        emoji: '✨',
+        name: 'Custom Lottie Animation',
+        nameZh: '自定义 Lottie 动效',
+        customSource,
+        iconUrl: DEFAULT_ICON_URL,
+      };
+    }
     return ANIM_MAP[currentId] || ANIMATIONS[0];
   }
 
@@ -131,6 +153,74 @@
 
   applyDynamicStyle();
 
+  function isValidLottie(obj) {
+    return !!(obj && typeof obj === 'object' && Array.isArray(obj.layers) && obj.layers.length > 0);
+  }
+
+  function fetchJson(url) {
+    return new Promise((resolve, reject) => {
+      GM_xmlhttpRequest({
+        method: 'GET',
+        url,
+        onload: (res) => {
+          if (res.status >= 200 && res.status < 300) {
+            try {
+              const parsed = JSON.parse(res.responseText);
+              if (!isValidLottie(parsed)) {
+                reject(new Error('Invalid Lottie JSON (missing layers)'));
+                return;
+              }
+              resolve(parsed);
+            } catch (err) {
+              reject(err);
+            }
+          } else {
+            reject(new Error(`HTTP ${res.status}`));
+          }
+        },
+        onerror: (err) => reject(err),
+      });
+    });
+  }
+
+  async function configureCustomLottie() {
+    const promptMsg = IS_ZH
+      ? '请输入 Lottie 动效的 .json 链接（支持 abs.twimg.com / GitHub Raw / LottieFiles），或直接粘贴 Lottie JSON 文本：'
+      : 'Paste a Lottie .json URL (abs.twimg.com / GitHub Raw / LottieFiles) or raw Lottie JSON text:';
+
+    const input = window.prompt(promptMsg, customSource.startsWith('http') ? customSource : '');
+    if (input === null) return;
+
+    const trimmed = input.trim();
+    if (!trimmed) {
+      GM_setValue('x_like_custom_source', '');
+      if (currentId === CUSTOM_ID) {
+        GM_setValue('x_like_anim_id', ANIMATIONS[0].id);
+      }
+      location.reload();
+      return;
+    }
+
+    try {
+      if (/^https?:\/\//i.test(trimmed)) {
+        await fetchJson(trimmed);
+      } else {
+        const parsed = JSON.parse(trimmed);
+        if (!isValidLottie(parsed)) {
+          throw new Error('Missing "layers" array');
+        }
+      }
+      GM_setValue('x_like_custom_source', trimmed);
+      GM_setValue('x_like_anim_id', CUSTOM_ID);
+      location.reload();
+    } catch (err) {
+      const errMsg = IS_ZH
+        ? `导入失败：${err.message || err}\n请确认链接可公开访问，或直接粘贴完整的 Lottie JSON 内容。`
+        : `Import failed: ${err.message || err}\nMake sure the URL returns valid Lottie JSON, or paste the raw JSON directly.`;
+      window.alert(errMsg);
+    }
+  }
+
   function registerMenus() {
     for (const item of ANIMATIONS) {
       const activeMark = item.id === currentId ? '✅ ' : '　 ';
@@ -140,6 +230,21 @@
         location.reload();
       });
     }
+
+    if (customSource) {
+      const activeMark = currentId === CUSTOM_ID ? '✅ ' : '　 ';
+      const label = IS_ZH ? '自定义 Lottie 动效' : 'Custom Lottie Animation';
+      GM_registerMenuCommand(`${activeMark}✨ ${label}`, () => {
+        if (currentId === CUSTOM_ID) return;
+        GM_setValue('x_like_anim_id', CUSTOM_ID);
+        location.reload();
+      });
+    }
+
+    const customSetupLabel = IS_ZH
+      ? '🛠️ 设置自定义 Lottie（粘贴 URL 或 JSON）'
+      : '🛠️ Set Custom Lottie (URL or JSON)';
+    GM_registerMenuCommand(customSetupLabel, configureCustomLottie);
 
     const staticLabel = IS_ZH
       ? `🎁 已赞静态图标：${useCustomStaticIcon ? '主题图标' : '默认红心'}（点击切换）`
@@ -163,25 +268,28 @@
 
   function loadAnimationData(item) {
     if (CACHE[item.id]) return Promise.resolve(CACHE[item.id]);
-    return new Promise((resolve, reject) => {
-      GM_xmlhttpRequest({
-        method: 'GET',
-        url: item.lottieUrl,
-        onload: (res) => {
-          if (res.status >= 200 && res.status < 300) {
-            try {
-              const parsed = JSON.parse(res.responseText);
-              CACHE[item.id] = parsed;
-              resolve(parsed);
-            } catch (err) {
-              reject(err);
-            }
-          } else {
-            reject(new Error(`HTTP ${res.status}`));
-          }
-        },
-        onerror: (err) => reject(err),
-      });
+
+    if (item.id === CUSTOM_ID) {
+      const src = item.customSource || '';
+      if (!src) return Promise.reject(new Error('Empty custom source'));
+      if (/^https?:\/\//i.test(src)) {
+        return fetchJson(src).then((parsed) => {
+          CACHE[item.id] = parsed;
+          return parsed;
+        });
+      }
+      try {
+        const parsed = JSON.parse(src);
+        CACHE[item.id] = parsed;
+        return Promise.resolve(parsed);
+      } catch (err) {
+        return Promise.reject(err);
+      }
+    }
+
+    return fetchJson(item.lottieUrl).then((parsed) => {
+      CACHE[item.id] = parsed;
+      return parsed;
     });
   }
 
@@ -281,5 +389,5 @@
     true
   );
 
-  console.log(`[X Like Animations] Enabled: ${getLabel(getCurrentAnim())}`);
+  console.log(`[X Like Animations] v1.3.0 Enabled: ${getLabel(getCurrentAnim())}`);
 })();
