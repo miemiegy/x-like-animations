@@ -28,8 +28,16 @@
 
 ## 🚀 安装方法
 
+### 方式一：Chrome / Edge 独立浏览器扩展（无需安装油猴，推荐）
+1. 下载或克隆本仓库；
+2. 打开 `chrome://extensions`（或 `edge://extensions`），开启右上角 **开发者模式**；
+3. 点击 **加载已解压的扩展程序**，选择本仓库中的 [`extension/`](./extension) 目录；
+4. 在 `x.com` 点击扩展图标即可打开可视化弹窗，**无需刷新页面即时切换**！
+
+### 方式二：油猴脚本（Tampermonkey / Violentmonkey）
 1. 安装浏览器油猴扩展：[篡改猴 Tampermonkey](https://www.tampermonkey.net/) 或 [暴力猴 Violentmonkey](https://violentmonkey.github.io/)。
 2. 点击下方链接一键安装：
+   - 👉 **[从 Greasy Fork 一键安装](https://greasyfork.org/zh-CN/scripts/613174-x-twitter-custom-like-animations)**
    - 👉 **[从 GitHub 一键安装](https://raw.githubusercontent.com/miemiegy/x-like-animations/main/x-like-animations.user.js)**
 3. 刷新 `x.com`，随便给一条帖子点赞即可体验！
 

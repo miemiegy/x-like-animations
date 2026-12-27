@@ -1,0 +1,47 @@
+.x-custom-like-overlay {
+  position: fixed;
+  width: 66px;
+  height: 66px;
+  pointer-events: none;
+  z-index: 2147483647;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.x-custom-like-hiding-native svg {
+  opacity: 0 !important;
+  transition: opacity 0.08s ease;
+}
+
+.x-custom-like-static-mode button[data-testid="unlike"] svg,
+.x-custom-like-static-mode button.x-engagement-button[aria-pressed="true"][class*="magenta"] svg {
+  opacity: 0 !important;
+}
+
+.x-custom-like-static-mode button[data-testid="unlike"] > div > div:first-child {
+  background-image: var(--x-custom-like-icon) !important;
+  background-size: 18px 18px !important;
+  background-repeat: no-repeat !important;
+  background-position: center !important;
+}
+
+.x-custom-like-static-mode button.x-engagement-button[aria-pressed="true"][class*="magenta"] .x-engagement-pill {
+  position: relative;
+}
+
+.x-custom-like-static-mode button.x-engagement-button[aria-pressed="true"][class*="magenta"] .x-engagement-pill::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  background-image: var(--x-custom-like-icon);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+}

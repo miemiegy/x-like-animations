@@ -28,8 +28,16 @@ Bring back X (Twitter)'s official limited-time seasonal & event **Like Animation
 
 ## 🚀 Installation
 
+### Option 1: Chrome / Edge Browser Extension (No Tampermonkey required)
+1. Download or clone this repository.
+2. Open `chrome://extensions` (or `edge://extensions`) and enable **Developer mode**.
+3. Click **Load unpacked** and select the [`extension/`](./extension) folder.
+4. Click the extension icon on `x.com` to visually preview & switch animations (no page reload needed!).
+
+### Option 2: Userscript (Tampermonkey / Violentmonkey)
 1. Install a userscript manager such as [Tampermonkey](https://www.tampermonkey.net/) or [Violentmonkey](https://violentmonkey.github.io/).
 2. Click the link below to install:
+   - 👉 **[Install from Greasy Fork](https://greasyfork.org/en/scripts/613174-x-twitter-custom-like-animations)**
    - 👉 **[Install from GitHub (Direct)](https://raw.githubusercontent.com/miemiegy/x-like-animations/main/x-like-animations.user.js)**
 3. Refresh `x.com` and like any post!
 

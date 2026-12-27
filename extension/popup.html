@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>X Like Animations</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="Logo" class="logo" />
+        <div>
+          <h1 id="title">X Like Animations</h1>
+          <p id="subtitle" class="subtitle">Official & Custom Lottie Likes</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable / Disable">
+        <input type="checkbox" id="toggle-enabled" />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <section class="section">
+      <div class="section-title" id="presets-title">Animations</div>
+      <div id="preset-grid" class="preset-grid"></div>
+    </section>
+
+    <section class="section row-setting">
+      <div>
+        <div class="setting-name" id="static-title">Theme Liked Icon</div>
+        <div class="setting-desc" id="static-desc">Replace heart with theme icon after liking</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="toggle-static-icon" />
+        <span class="slider"></span>
+      </label>
+    </section>
+
+    <section class="section custom-box">
+      <div class="section-title" id="custom-title">✨ Custom Lottie JSON</div>
+      <div class="custom-row">
+        <input type="text" id="custom-input" placeholder="Paste .json URL or raw Lottie JSON..." />
+        <button id="btn-apply-custom" class="btn-primary">Apply</button>
+      </div>
+      <div class="custom-actions">
+        <label class="file-btn" id="file-label">
+          <span id="upload-text">Upload local .json</span>
+          <input type="file" id="custom-file" accept=".json,application/json" hidden />
+        </label>
+        <button id="btn-clear-custom" class="btn-ghost" hidden>Clear</button>
+      </div>
+      <div id="custom-status" class="status-msg"></div>
+    </section>
+
+    <footer class="footer">
+      <span id="live-tip">Instant switch — no reload needed</span>
+      <a href="https://github.com/miemiegy/x-like-animations" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </footer>
+  </div>
+
+  <script src="vendor/lottie_svg.min.js"></script>
+  <script src="presets.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
