@@ -4,7 +4,10 @@
 
 Bring back X (Twitter)'s official limited-time seasonal & event **Like Animations** (Christmas Reindeer 2026, Holiday 2024, New Year Fireworks, Football, and more) — permanently, on **every post**!
 
-![Preview](./assets/preview.png)
+![Preview](https://raw.githubusercontent.com/miemiegy/x-like-animations/main/assets/preview.png)
+
+> [!NOTE]
+> **Platform Support**: This userscript works on **X Web (`x.com` / `twitter.com`)** in desktop browsers (Chrome, Edge, Firefox, Safari) with Tampermonkey / Violentmonkey. It **does not** work inside the official iOS / Android X mobile app (on mobile, only browsers that support userscript extensions on the web version are supported).
 
 ## ✨ Features
 

@@ -4,7 +4,10 @@
 
 永久恢复 X（原 Twitter）官方限时推出的节日与活动**点赞动效**（2026 圣诞小驯鹿、2024 圣诞限定、跨年烟花、橄榄球等），全站任意帖子均可触发！
 
-![效果预览](./assets/preview.png)
+![效果预览](https://raw.githubusercontent.com/miemiegy/x-like-animations/main/assets/preview.png)
+
+> [!NOTE]
+> **支持平台说明**：本脚本仅适用于 **Web 网页端（`x.com` / `twitter.com`）**，推荐在桌面浏览器（Chrome / Edge / Firefox / Safari）搭配篡改猴或暴力猴使用；**不支持 X 官方 iOS / Android 手机 App**（手机端仅限支持油猴扩展的移动浏览器访问网页版）。
 
 ## ✨ 特性
 
